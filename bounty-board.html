@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bounty Board - 專案佈告欄 DEMO</title>
+    <!-- 引入 Inter 字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 顏色系統 */
+            --bg-color: #0f111a;
+            --sidebar-bg: #151822;
+            --card-bg: rgba(26, 30, 41, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --btn-bg: rgba(139, 92, 246, 0.15);
+            --btn-border: rgba(139, 92, 246, 0.3);
+            --btn-hover: rgba(139, 92, 246, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 左側導覽列 Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--card-border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), transparent);
+            color: var(--text-main);
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        /* 主畫面區塊 */
+        .main-content {
+            flex: 1;
+            padding: 40px 48px;
+            overflow-y: auto;
+            /* 背景加上微弱的光暈漸層，增加立體感 */
+            background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.08), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.05), transparent 40%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .user-profile {
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #f59e0b, #ef4444); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 專案卡片網格 */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        /* 專案卡片本身 (Glassmorphism) */
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2; /* 最多顯示兩行 */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 標籤系統 */
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-company {
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #c4b5fd;
+            background: rgba(139, 92, 246, 0.1);
+        }
+        
+        .tag-dept {
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            color: #67e8f9;
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--card-border);
+            margin: 8px 0;
+        }
+
+        /* 子任務列表區 */
+        .subtasks-section h4 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .subtask-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .subtask-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .subtask-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .subtask-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtask-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .subtask-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .dot-high { background-color: #f43f5e; box-shadow: 0 0 8px rgba(244,63,94,0.5); }
+        .dot-med { background-color: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+        .dot-low { background-color: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+
+        /* 接取按鈕 */
+        .btn-accept {
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            color: #ddd6fe;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-accept:hover {
+            background: var(--btn-hover);
+            color: white;
+            border-color: var(--accent-purple);
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 左側 Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon"></div>
+            Task Bounty
+        </div>
+        <ul class="nav-menu">
+            <a href="bounty-board.html" class="nav-item active" style="text-decoration: none;"><span style="font-size: 18px;">📋</span> 專案佈告欄</a>
+            <a href="ideation.html" class="nav-item" style="text-decoration: none;"><span style="font-size: 18px;">💡</span> 創意發想區</a>
+            <a href="my-projects.html" class="nav-item" style="text-decoration: none;"><span style="font-size: 18px;">📂</span> 我的發想清單</a>
+            <a href="my-tasks.html" class="nav-item" style="text-decoration: none;"><span style="font-size: 18px;">✅</span> 我的任務</a>
+            <a href="#" class="nav-item" style="margin-top: auto; text-decoration: none;"><span style="font-size: 18px;">⚙️</span> 系統設定</a>
+        </ul>
+    </aside>
+
+    <!-- 右側主要內容 -->
+    <main class="main-content">
+        <header class="header">
+            <h1>專案佈告欄 (Bounty Board)</h1>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <input type="text" placeholder="搜尋專案或子任務..." 
+                       style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.2); color: white; width: 280px; font-size: 14px; outline: none;">
+                <div class="user-profile" title="你的個人檔案">PM</div>
+            </div>
+        </header>
+
+        <!-- 專案卡片列表 -->
+        <div class="project-grid">
+            
+            <!-- 專案 1 -->
+            <div class="project-card" onclick="window.location.href='project-detail.html'">
+                <div>
+                    <h3 class="card-title">公司官網 V2.0 系統改版</h3>
+                    <p class="card-desc">全面翻新目前的靜態官網，採用 Next.js 並整合新的視覺設計系統，提升整體 SEO 與轉換率。</p>
+                </div>
+                <div>
+                    <span class="tag tag-company">全公司 (Company Wide)</span>
+                </div>
+                <div class="divider"></div>
+                <div class="subtasks-section">
+                    <h4>🔥 開放接取任務 (Bounties)</h4>
+                    <div class="subtask-list">
+                        <div class="subtask-item">
+                            <div class="subtask-info">
+                                <span class="subtask-title">首頁 Hero Section 動畫切版</span>
+                                <span class="subtask-meta"><span class="dot dot-med"></span> 中等難度 • 預估 4 小時</span>
+                            </div>
+                            <button class="btn-accept" onclick="acceptTask(this, event)">接取</button>
+                        </div>
+                        <div class="subtask-item">
+                            <div class="subtask-info">
+                                <span class="subtask-title">後端 API 資料庫 Schema 設計</span>
+                                <span class="subtask-meta"><span class="dot dot-high"></span> 高難度 • 預估 6 小時</span>
+                            </div>
+                            <button class="btn-accept" onclick="acceptTask(this, event)">接取</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 專案 2 -->
+            <div class="project-card" onclick="window.location.href='project-detail.html'">
+                <div>
+                    <h3 class="card-title">Q3 產品行銷活動追蹤 Dashboard</h3>
+                    <p class="card-desc">建立 Q3 行銷活動的內部成效追蹤儀表板，需要整合 Facebook Ads 與 Google Analytics 4 的數據 API。</p>
+                </div>
+                <div>
+                    <span class="tag tag-dept">僅限 工程部 (Engineering)</span>
+                </div>
+                <div class="divider"></div>
+                <div class="subtasks-section">
+                    <h4>🔥 開放接取任務 (Bounties)</h4>
+                    <div class="subtask-list">
+                        <div class="subtask-item">
+                            <div class="subtask-info">
+                                <span class="subtask-title">FB Graph API 權限開通與授權</span>
+                                <span class="subtask-meta"><span class="dot dot-high"></span> 高難度 • 預估 8 小時</span>
+                            </div>
+                            <button class="btn-accept" onclick="acceptTask(this, event)">接取</button>
+                        </div>
+                        <div class="subtask-item">
+                            <div class="subtask-info">
+                                <span class="subtask-title">圖表元件開發 (採用 Chart.js)</span>
+                                <span class="subtask-meta"><span class="dot dot-med"></span> 中等難度 • 預估 5 小時</span>
+                            </div>
+                            <button class="btn-accept" onclick="acceptTask(this, event)">接取</button>
+                        </div>
+                        <div class="subtask-item">
+                            <div class="subtask-info">
+                                <span class="subtask-title">GA4 基礎事件埋點確認</span>
+                                <span class="subtask-meta"><span class="dot dot-low"></span> 低難度 • 預估 2 小時</span>
+                            </div>
+                            <button class="btn-accept" onclick="acceptTask(this, event)">接取</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 專案 3 -->
+            <div class="project-card" onclick="window.location.href='project-detail.html'">
+                <div>
+                    <h3 class="card-title">新進員工教育訓練指南</h3>
+                    <p class="card-desc">彙整新進員工需要了解的公司規範、開發環境設定流程，並整理成系統化的 Markdown 文件庫。</p>
+                </div>
+                <div>
+                    <span class="tag tag-company">全公司 (Company Wide)</span>
+                </div>
+                <div class="divider"></div>
+                <div class="subtasks-section">
+                    <h4>🔥 開放接取任務 (Bounties)</h4>
+                    <div class="subtask-list">
+                        <div class="subtask-item">
+                            <div class="subtask-info">
+                                <span class="subtask-title">撰寫 Docker 環境建置基礎篇</span>
+                                <span class="subtask-meta"><span class="dot dot-low"></span> 低難度 • 預估 2 小時</span>
+                            </div>
+                            <button class="btn-accept" onclick="event.stopPropagation(); alert('成功接取任務！該任務已匯入您的「我的任務」清單。')">接取</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function acceptTask(btn, event) {
+            if(event) event.stopPropagation();
+            btn.innerHTML = "✅ 已接取";
+            btn.style.background = "rgba(16, 185, 129, 0.2)";
+            btn.style.borderColor = "#10b981";
+            btn.style.color = "#34d399";
+            btn.onclick = (e) => { if(e) e.stopPropagation(); };
+            setTimeout(() => alert('成功接取任務！該任務已匯入您的「我的任務」清單。'), 100);
+        }
+    </script>
+</body>
+</html>

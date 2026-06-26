@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的發想專案 - 專案佈告欄 DEMO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f111a; --sidebar-bg: #151822; --card-bg: rgba(26, 30, 41, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08); --text-main: #f8fafc; --text-muted: #94a3b8;
+            --accent-purple: #8b5cf6; --accent-cyan: #06b6d4; --accent-orange: #f97316;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); border-right: 1px solid var(--card-border); padding: 24px; display: flex; flex-direction: column; gap: 32px; flex-shrink: 0; }
+        .logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); border-radius: 8px; box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); }
+        .nav-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+        .nav-item { padding: 12px 16px; border-radius: 10px; cursor: pointer; transition: all 0.2s; color: var(--text-muted); display: flex; align-items: center; gap: 12px; font-weight: 500; text-decoration: none; }
+        .nav-item:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--text-main); }
+        .nav-item.active { background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), transparent); color: var(--text-main); border-left: 3px solid var(--accent-purple); }
+
+        /* Main Workspace */
+        .main-content { flex: 1; padding: 40px 48px; overflow-y: auto; background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.05), transparent 40%); }
+        .header { margin-bottom: 32px; }
+        .header h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+        .header p { color: var(--text-muted); font-size: 14px; }
+
+        /* Project List */
+        .project-list { display: flex; flex-direction: column; gap: 20px; }
+        .project-row { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; backdrop-filter: blur(10px); }
+        
+        .row-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .project-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 12px; }
+        
+        .status-badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+        .status-published { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .status-draft { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+        /* Progress Bar */
+        .progress-section { display: flex; flex-direction: column; gap: 8px; flex: 1; max-width: 400px; }
+        .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan)); border-radius: 4px; }
+
+        /* Notifications / Comments */
+        .notifications-area { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; border: 1px solid var(--card-border); }
+        .notify-header { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent-orange); margin-bottom: 12px; }
+        
+        .msg-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; margin-bottom: 8px; }
+        .msg-avatar { width: 28px; height: 28px; border-radius: 50%; background: #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+        .msg-content { flex: 1; }
+        .msg-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; color: #e2e8f0; }
+        .msg-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        .btn-reply { background: transparent; border: 1px solid var(--card-border); color: #cbd5e1; padding: 4px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; transition: 0.2s; height: fit-content; }
+        .btn-reply:hover { background: rgba(255,255,255,0.1); }
+
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo"><div class="logo-icon"></div>Task Bounty</div>
+        <ul class="nav-menu">
+            <a href="bounty-board.html" class="nav-item" style="text-decoration: none;"><span style="font-size: 18px;">📋</span> 專案佈告欄</a>
+            <a href="ideation.html" class="nav-item" style="text-decoration: none;"><span style="font-size: 18px;">💡</span> 創意發想區</a>
+            <a href="my-projects.html" class="nav-item active" style="text-decoration: none;"><span style="font-size: 18px;">📂</span> 我的發想清單</a>
+            <a href="my-tasks.html" class="nav-item" style="text-decoration: none;"><span style="font-size: 18px;">✅</span> 我的任務</a>
+            <a href="#" class="nav-item" style="margin-top: auto; text-decoration: none;"><span style="font-size: 18px;">⚙️</span> 系統設定</a>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>我的發想清單 (My Ideations)</h1>
+            <p>追蹤你所發起的專案進度，並統一回覆執行者的留言。</p>
+        </header>
+
+        <div class="project-list">
+            
+            <!-- 發想專案 1 (有新留言) -->
+            <div class="project-row">
+                <div class="row-top">
+                    <div>
+                        <div class="project-title">
+                            公司官網 V2.0 系統改版
+                            <span class="status-badge status-published">已發佈至全公司</span>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted);">建立於 2026-06-15</div>
+                    </div>
+                    <button class="btn-reply" style="border-color: var(--accent-purple); color: #c4b5fd;">進入專案詳情</button>
+                </div>
+                
+                <div style="display: flex; gap: 48px; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 20px;">
+                    <div class="progress-section">
+                        <div class="progress-meta">
+                            <span>專案總進度</span>
+                            <span>2 / 4 子任務 (50%)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 通知區塊 -->
+                <div class="notifications-area">
+                    <div class="notify-header">
+                        <span>🔔</span> 您有 2 則待回覆的任務留言
+                    </div>
+                    
+                    <div class="msg-item">
+                        <div class="msg-avatar">RD</div>
+                        <div class="msg-content">
+                            <div class="msg-title">子任務：後端 API 資料庫 Schema 設計</div>
+                            <div class="msg-text">嗨，請問 User 表格裡面需要預留 OAuth 登入的欄位嗎？Figma 上面沒有特別畫出來。</div>
+                        </div>
+                        <button class="btn-reply" onclick="toggleReplyBox(this)">回覆</button>
+                    </div>
+                    <div class="reply-box" style="display: none; padding-left: 52px; margin-bottom: 16px; margin-top: -4px;">
+                        <div class="input-bar" style="background: transparent; padding: 0; border: none; display: flex; gap: 8px;">
+                            <input type="text" placeholder="輸入回覆內容..." style="background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); color: white; padding: 8px 12px; border-radius: 6px; flex: 1; font-size: 13px;">
+                            <button style="background: var(--accent-purple); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor:pointer;" onclick="submitReply(this)">送出回覆</button>
+                        </div>
+                    </div>
+
+                    <div class="msg-item">
+                        <div class="msg-avatar" style="background: #10b981;">UI</div>
+                        <div class="msg-content">
+                            <div class="msg-title">子任務：首頁 Hero Section 動畫切版</div>
+                            <div class="msg-text">剛剛補上了 RWD 的間距設定，已經標記為完成了，再麻煩確認一下！</div>
+                        </div>
+                        <button class="btn-reply" onclick="toggleReplyBox(this)">回覆</button>
+                    </div>
+                    <div class="reply-box" style="display: none; padding-left: 52px; margin-bottom: 16px; margin-top: -4px;">
+                        <div class="input-bar" style="background: transparent; padding: 0; border: none; display: flex; gap: 8px;">
+                            <input type="text" placeholder="輸入回覆內容..." style="background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); color: white; padding: 8px 12px; border-radius: 6px; flex: 1; font-size: 13px;">
+                            <button style="background: var(--accent-purple); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor:pointer;" onclick="submitReply(this)">送出回覆</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 發想專案 2 (草稿) -->
+            <div class="project-row">
+                <div class="row-top">
+                    <div>
+                        <div class="project-title">
+                            員工教育訓練指南 (2026版)
+                            <span class="status-badge status-draft">發想區草稿</span>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted);">建立於 2026-06-25</div>
+                    </div>
+                    <button class="btn-reply" style="border-color: var(--accent-cyan); color: #67e8f9;" onclick="window.location.href='ideation.html'">繼續編輯</button>
+                </div>
+                
+                <div style="display: flex; gap: 48px; align-items: center;">
+                    <div class="progress-section" style="opacity: 0.5;">
+                        <div class="progress-meta">
+                            <span>尚未發佈，無進度</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <script>
+        function toggleReplyBox(btn) {
+            const replyBox = btn.parentElement.nextElementSibling;
+            if (replyBox && replyBox.classList.contains('reply-box')) {
+                replyBox.style.display = replyBox.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+        function submitReply(btn) {
+            const input = btn.previousElementSibling;
+            if (!input.value.trim()) return;
+            const container = btn.closest('.reply-box');
+            container.innerHTML = `<div style="font-size: 13px; color: #10b981; padding: 8px 0;">✔️ 已成功回覆：「${input.value}」</div>`;
+        }
+    </script>
+</body>
+</html>

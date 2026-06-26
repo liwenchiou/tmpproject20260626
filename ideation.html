@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>創意發想區 - 專案佈告欄 DEMO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --sidebar-bg: #151822;
+            --card-bg: rgba(26, 30, 41, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --btn-bg: rgba(139, 92, 246, 0.15);
+            --btn-border: rgba(139, 92, 246, 0.3);
+            --btn-hover: rgba(139, 92, 246, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); border-right: 1px solid var(--card-border); padding: 24px; display: flex; flex-direction: column; gap: 32px; }
+        .logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); border-radius: 8px; box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); }
+        .nav-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+        .nav-item { padding: 12px 16px; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; color: var(--text-muted); display: flex; align-items: center; gap: 12px; font-weight: 500; text-decoration: none; }
+        .nav-item:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--text-main); }
+        .nav-item.active { background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), transparent); color: var(--text-main); border-left: 3px solid var(--accent-purple); }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 40px 48px; overflow-y: auto; background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.08), transparent 40%); display: flex; flex-direction: column; gap: 24px; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 28px; font-weight: 600; }
+        .btn-publish { background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .btn-publish:hover { opacity: 0.9; }
+
+        /* Input Fields */
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-size: 14px; color: var(--text-muted); }
+        .input-field { background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: white; padding: 12px 16px; border-radius: 8px; font-size: 16px; outline: none; }
+        .input-field:focus { border-color: var(--accent-purple); }
+
+        /* Split Screen Editor */
+        .editor-container { display: flex; gap: 24px; flex: 1; min-height: 400px; }
+        .editor-pane { flex: 1; display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; }
+        .editor-header { background: rgba(255,255,255,0.05); padding: 12px 16px; font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between;}
+        .editor-textarea { flex: 1; background: transparent; border: none; color: #e2e8f0; padding: 16px; resize: none; outline: none; font-family: monospace; font-size: 14px; line-height: 1.6; }
+        .preview-content { flex: 1; padding: 16px; font-size: 15px; line-height: 1.6; color: #cbd5e1; overflow-y: auto; }
+        .preview-content h1 { font-size: 24px; margin-bottom: 16px; color: white; }
+        .preview-content p { margin-bottom: 12px; }
+        .preview-content img { max-width: 100%; border-radius: 8px; margin: 12px 0; border: 1px solid var(--card-border); }
+
+        /* Subtasks Area */
+        .subtasks-panel { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 24px; }
+        .subtasks-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .btn-add { background: transparent; border: 1px solid var(--accent-purple); color: #c4b5fd; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .btn-add:hover { background: rgba(139, 92, 246, 0.2); }
+        .st-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 8px; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo"><div class="logo-icon"></div>Task Bounty</div>
+        <ul class="nav-menu">
+            <a href="bounty-board.html" class="nav-item"><span>📋</span> 專案佈告欄</a>
+            <a href="ideation.html" class="nav-item active"><span>💡</span> 創意發想區</a>
+            <a href="my-projects.html" class="nav-item"><span>📂</span> 我的發想清單</a>
+            <a href="my-tasks.html" class="nav-item"><span>✅</span> 我的任務</a>
+            <a href="#" class="nav-item" style="margin-top: auto;"><span>⚙️</span> 系統設定</a>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>創意發想區</h1>
+            <div style="display: flex; gap: 12px;">
+                <select class="input-field" style="padding: 10px; font-size: 14px;">
+                    <option>發佈至：全公司</option>
+                    <option>發佈至：工程部</option>
+                </select>
+                <button class="btn-publish" onclick="alert('發佈成功！專案已送至佈告欄，內文已被鎖定。')">🚀 發佈至佈告欄</button>
+            </div>
+        </header>
+
+        <div class="input-group">
+            <label>專案標題</label>
+            <input type="text" class="input-field" value="內部工具 UI 翻新計畫" placeholder="輸入專案標題...">
+        </div>
+
+        <!-- Editor and Preview -->
+        <div class="editor-container">
+            <div class="editor-pane">
+                <div class="editor-header">
+                    <span>📝 Markdown 編輯器 (支援 Ctrl+V 貼上圖片)</span>
+                </div>
+                <textarea class="editor-textarea"># 專案目標
+我們需要將舊版的後台系統進行 UI 翻新，提升使用者體驗。
+
+## 核心規格
+1. 採用 Dark Mode 設計
+2. 導入 Glassmorphism 風格
+3. 響應式排版
+
+![UI示意圖](https://images.unsplash.com/photo-1618761714954-0b8cd0026356?auto=format&fit=crop&w=600&q=80)</textarea>
+            </div>
+            <div class="editor-pane">
+                <div class="editor-header">
+                    <span>👁️ 即時預覽</span>
+                </div>
+                <div class="preview-content">
+                    <h1>專案目標</h1>
+                    <p>我們需要將舊版的後台系統進行 UI 翻新，提升使用者體驗。</p>
+                    <h2 style="font-size: 18px; color: white; margin: 16px 0 8px;">核心規格</h2>
+                    <ol style="margin-left: 20px; margin-bottom: 12px;">
+                        <li>採用 Dark Mode 設計</li>
+                        <li>導入 Glassmorphism 風格</li>
+                        <li>響應式排版</li>
+                    </ol>
+                    <img src="https://images.unsplash.com/photo-1618761714954-0b8cd0026356?auto=format&fit=crop&w=600&q=80" alt="UI 預覽圖">
+                </div>
+            </div>
+        </div>
+
+        <!-- Subtasks -->
+        <div class="subtasks-panel">
+            <div class="subtasks-header">
+                <h3>子任務拆分 (Bounties)</h3>
+                <button class="btn-add" onclick="addSubtask()">+ 新增子任務</button>
+            </div>
+            <div class="st-item">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span style="font-weight: 500;">設計 Token 建立</span>
+                    <span style="font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">難度：低</span>
+                </div>
+                <button class="btn-add" style="border-color: #64748b; color: #94a3b8;">編輯詳細規格 (MD)</button>
+            </div>
+            <div class="st-item">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span style="font-weight: 500;">首頁切版實作</span>
+                    <span style="font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">難度：高</span>
+                </div>
+                <button class="btn-add" style="border-color: #64748b; color: #94a3b8;">編輯詳細規格 (MD)</button>
+            </div>
+        </div>
+    </main>
+    <script>
+        function addSubtask() {
+            const title = prompt("請輸入子任務名稱：");
+            if (!title) return;
+            
+            const container = document.querySelector('.subtasks-panel');
+            const html = `
+            <div class="st-item">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span style="font-weight: 500;">${title}</span>
+                    <span style="font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">難度：未定</span>
+                </div>
+                <button class="btn-add" style="border-color: #64748b; color: #94a3b8;">編輯詳細規格 (MD)</button>
+            </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+        }
+    </script>
+</body>
+</html>
